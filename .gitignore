@@ -1,0 +1,15 @@
+.venv/
+
+__pycache__/
+*.pyc
+
+data/raw/
+data/processed/
+models/
+*.pt
+*.pth
+
+.ipynb_checkpoints/
+
+.vscode/
+.idea/
