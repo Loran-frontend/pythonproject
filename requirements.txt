@@ -9,3 +9,4 @@ torch==2.14.1+cu132
 torchvision==0.29.1+cu132
 pytesseract==0.3.13
 easyocr==1.7.2
+pandas==3.1.0
