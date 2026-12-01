@@ -146,10 +146,10 @@ def main() -> None:
 
         print(
             f"Эпоха {epoch}/{NUM_EPOCHS} | "
-            f"train_loss: {train_loss} | "
-            f"train_accuracy: {train_accuracy * 100}% | "
-            f"validation_loss: {validation_loss} | "
-            f"validation_accuracy: {validation_accuracy * 100}%"
+            f"train_loss: {train_loss:.4f} | "
+            f"train_accuracy: {train_accuracy * 100:.2f}% | "
+            f"validation_loss: {validation_loss:.4f} | "
+            f"validation_accuracy: {validation_accuracy * 100:.2f}%"
         )
 
         if validation_loss < best_validation_loss:
