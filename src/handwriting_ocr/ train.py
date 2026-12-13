@@ -116,9 +116,10 @@ def main() -> None:
 
     criterion = nn.CrossEntropyLoss()
 
-    optimizer = torch.optim.Adam(
+    optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=LEARNING_RATE,
+        weight_decay=1e-4
     )
 
     MODEL_FILE.parent.mkdir(
@@ -152,7 +153,7 @@ def main() -> None:
             f"validation_accuracy: {validation_accuracy * 100:.2f}%"
         )
 
-        if validation_loss < best_validation_loss:
+        if validation_loss <= best_validation_loss:
             best_validation_loss = validation_loss
 
             checkpoint = {
