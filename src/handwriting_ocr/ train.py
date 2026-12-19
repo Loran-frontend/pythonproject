@@ -2,19 +2,20 @@ import torch
 from torch import nn
 from torch.optim import Optimizer
 from torch.utils.data import DataLoader
-from config import (
+from .config import (
     LEARNING_RATE,
     MODEL_FILE,
     NUM_CLASSES,
     NUM_EPOCHS,
     TRAIN_FILES,
 )
-from dataset import (
+from .dataset import (
     create_data_loaders,
     load_emnist_csv,
     split_train_and_validation,
 )
-from model import CharacterCNN
+from .model import CharacterCNN
+from .utils import get_device, set_random_seed
 
 
 def train_one_epoch(
@@ -89,14 +90,9 @@ def validate_one_epoch(
     return average_loss, accuracy
 
 
-def get_device() -> torch.device:
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-
-    return torch.device('cpu')
-
-
 def main() -> None:
+    set_random_seed()
+
     device = get_device()
 
     print(f'Устройство: {device}')

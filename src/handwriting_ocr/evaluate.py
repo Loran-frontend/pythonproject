@@ -7,22 +7,16 @@ from torch import nn
 from torch.utils.data import DataLoader
 from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 
-from config import (
+from .config import (
     BATCH_SIZE,
     MAPPING_FILE,
     MODEL_FILE,
     REPORTS_DIR,
     TEST_FILE,
 )
-from dataset import EMNISTDataset, load_emnist_csv
-from model import CharacterCNN
-
-
-def get_device() -> torch.device:
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-
-    return torch.device('cpu')
+from .dataset import EMNISTDataset, load_emnist_csv
+from .model import CharacterCNN
+from .utils import get_device, load_trained_model
 
 
 def evaluate_model(
@@ -218,21 +212,9 @@ def main() -> None:
         shuffle=False,
     )
 
-    checkpoint = torch.load(
-        MODEL_FILE,
-        map_location=device,
-        weights_only=True,
+    model, checkpoint = load_trained_model(
+        device=device,
     )
-
-    model = CharacterCNN(
-        num_classes=checkpoint["num_classes"],
-    )
-
-    model.load_state_dict(
-        checkpoint["model_state_dict"]
-    )
-
-    model = model.to(device)
 
     criterion = nn.CrossEntropyLoss()
 

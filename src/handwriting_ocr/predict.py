@@ -7,22 +7,16 @@ import torch
 
 from PIL import Image, ImageOps
 
-from config import (
+from .config import (
     IMAGE_HEIGHT,
     IMAGE_WIDTH,
     MAPPING_FILE,
     MODEL_FILE,
 )
-from model import CharacterCNN
+from .model import CharacterCNN
+from .utils import get_device, load_trained_model
 
 CONTENT_SIZE = 20
-
-
-def get_device() -> torch.device:
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-
-    return torch.device("cpu")
 
 
 def load_class_mapping() -> dict[int, str]:
@@ -37,29 +31,6 @@ def load_class_mapping() -> dict[int, str]:
             mapping_table["char"]
         )
     )
-
-
-def load_model(
-        device: torch.device
-) -> CharacterCNN:
-    checkpoint = torch.load(
-        MODEL_FILE,
-        map_location=device,
-        weights_only=True
-    )
-
-    model = CharacterCNN(
-        checkpoint['num_classes']
-    )
-
-    model.load_state_dict(
-        checkpoint['model_state_dict']
-    )
-
-    model = model.to(device)
-    model.eval()
-
-    return model
 
 
 def preprocess_image(
@@ -186,7 +157,9 @@ def main() -> None:
 
     device = get_device()
 
-    model = load_model(device)
+    model, _ = load_trained_model(
+        device=device,
+    )
     class_mapping = load_class_mapping()
 
     image_tensor = preprocess_image(arguments.image)

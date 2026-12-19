@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset, Subset
-from config import (
+from .config import (
     BATCH_SIZE,
     RANDOM_SEED,
     VALIDATION_FRACTION,

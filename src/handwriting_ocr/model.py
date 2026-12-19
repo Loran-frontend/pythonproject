@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from config import NUM_CLASSES
+from .config import NUM_CLASSES
 
 
 class CharacterCNN(nn.Module):
