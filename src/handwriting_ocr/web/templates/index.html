@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}InkSight — распознавание символов{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-end g-4 mb-4">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold mt-2 mb-3">Нарисуйте символ.<br>Модель попробует его узнать.</h1>
+
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <span class="status-pill"><span class="status-dot"></span> Модель готова</span>
+            </div>
+        </div>
+
+        <div id="alertBox" class="alert d-none" role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="app-card h-100">
+                    <div class="card-heading">
+                        <div>
+                            <span class="step-number">01</span>
+                            <h2>Поле для рисования</h2>
+                        </div>
+                        <span class="hint">Один символ</span>
+                    </div>
+
+                    <div class="canvas-shell">
+                        <canvas id="drawingCanvas" width="280" height="280"
+                            aria-label="Поле для рисования рукописного символа"></canvas>
+                        <div class="canvas-guide" aria-hidden="true"></div>
+                    </div>
+
+                    <p class="canvas-tip">Рисуйте крупно, по центру, одним символом.</p>
+
+                    <div class="d-grid d-sm-flex gap-3">
+                        <button id="recognizeButton" class="btn btn-primary btn-lg flex-grow-1" type="button">
+                            <span id="buttonSpinner" class="spinner-border spinner-border-sm d-none"
+                                aria-hidden="true"></span>
+                            <span id="buttonText">Распознать</span>
+                        </button>
+                        <button id="clearButton" class="btn btn-outline-secondary btn-lg"
+                            type="button">Очистить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="app-card h-100 result-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="step-number">02</span>
+                            <h2>Результат</h2>
+                        </div>
+                        <span id="resultStatus" class="hint">Ожидает рисунок</span>
+                    </div>
+
+                    <div id="emptyResult" class="empty-result">
+                        <div class="empty-glyph">?</div>
+                        <p>Здесь появится ответ модели и сравнение с внешним OCR.</p>
+                    </div>
+
+                    <div id="resultContent" class="d-none">
+                        <div class="row g-3 mb-4">
+                            <div class="col-7">
+                                <div class="primary-result">
+                                    <span class="result-label">Наша CNN</span>
+                                    <div id="localCharacter" class="result-character">—</div>
+                                    <div id="localConfidence" class="result-confidence">—</div>
+                                </div>
+                            </div>
+                            <div class="col-5">
+                                <div class="external-result">
+                                    <span class="result-label">OCR.Space</span>
+                                    <div id="externalCharacter" class="external-character">—</div>
+                                    <span id="externalStatus" class="badge text-bg-secondary">—</span>
+                                    <div id="externalDetail" class="external-detail"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 class="result-subtitle">Три вероятных варианта</h3>
+                        <div id="topPredictions" class="prediction-list"></div>
+
+                        <div id="feedbackPanel" class="feedback-panel">
+                            <div id="feedbackQuestion">
+                                <p class="fw-semibold mb-3">Модель ответила правильно?</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button id="correctButton" class="btn btn-success" type="button">Да, верно</button>
+                                    <button id="incorrectButton" class="btn btn-outline-danger" type="button">Нет,
+                                        исправить</button>
+                                </div>
+                            </div>
+                            <div id="correctionForm" class="d-none">
+                                <label for="correctCharacter" class="form-label fw-semibold">Правильный символ</label>
+                                <div class="input-group">
+                                    <select id="correctCharacter" class="form-select">
+                                        {% for character in characters %}
+                                        <option value="{{ character }}">{{ character }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button id="saveCorrectionButton" class="btn btn-danger"
+                                        type="button">Сохранить</button>
+                                </div>
+                            </div>
+                            <div id="feedbackSaved" class="d-none text-success fw-semibold">Спасибо, отзыв сохранён.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+{% endblock %}

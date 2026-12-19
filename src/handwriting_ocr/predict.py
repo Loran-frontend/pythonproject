@@ -1,4 +1,5 @@
 import argparse
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -39,8 +40,23 @@ def preprocess_image(
     if not image_path.exists():
         raise FileNotFoundError(f"Файл по пути {image_path}, не найден")
 
-    image = Image.open(image_path)
-    image = image.convert('L')
+    with Image.open(image_path) as image:
+        return preprocess_pil_image(image)
+
+
+def preprocess_image_bytes(image_bytes: bytes) -> torch.Tensor:
+    if not image_bytes:
+        raise ValueError("Изображение пустое")
+
+    try:
+        with Image.open(BytesIO(image_bytes)) as image:
+            return preprocess_pil_image(image)
+    except OSError as error:
+        raise ValueError("Не удалось прочитать изображение") from error
+
+
+def preprocess_pil_image(image: Image.Image) -> torch.Tensor:
+    image = image.convert("L")
 
     image_array = np.array(image)
 

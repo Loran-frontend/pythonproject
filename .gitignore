@@ -14,4 +14,7 @@ models/
 .vscode/
 .idea/
 
+.env
+instance/
+
 notebooks/study/

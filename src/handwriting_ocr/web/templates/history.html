@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}История — InkSight{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="display-6 fw-bold mt-2 mb-2">История распознаваний</h1>
+            <p class="text-secondary mb-0">Последние 100 запросов и пользовательские исправления.</p>
+        </div>
+        <a href="{{ url_for('web.index') }}" class="btn btn-primary">Нарисовать символ</a>
+    </div>
+
+    <div class="app-card table-card">
+        {% if predictions %}
+        <div class="table-responsive">
+            <table class="table history-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Рисунок</th>
+                        <th>Наша модель</th>
+                        <th>OCR.Space</th>
+                        <th>Отзыв</th>
+                        <th>Время</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in predictions %}
+                    <tr>
+                        <td>
+                            <img class="history-image"
+                                src="{{ url_for('web.prediction_image', prediction_id=prediction.id) }}"
+                                alt="Нарисованный символ">
+                        </td>
+                        <td>
+                            <span class="history-character">{{ prediction.local_character }}</span>
+                            <span class="text-secondary ms-2">{{ "%.1f"|format(prediction.local_confidence * 100)
+                                }}%</span>
+                        </td>
+                        <td>
+                            {% if prediction.external_character %}
+                            <span class="history-character small-character">{{ prediction.external_character }}</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">{{ prediction.external_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if prediction.is_correct is sameas true %}
+                            <span class="badge text-bg-success">Верно</span>
+                            {% elif prediction.is_correct is sameas false %}
+                            <span class="badge text-bg-danger">Исправлено: {{ prediction.corrected_character }}</span>
+                            {% else %}
+                            <span class="badge text-bg-light">Нет отзыва</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-secondary text-nowrap">
+                            {{ prediction.created_at.strftime("%d.%m.%Y %H:%M") }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-history">
+            <div class="empty-glyph">∅</div>
+            <h2 class="h4">История пока пуста</h2>
+            <p class="text-secondary">Сделайте первое распознавание — оно появится здесь.</p>
+            <a href="{{ url_for('web.index') }}" class="btn btn-primary">Перейти к Canvas</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

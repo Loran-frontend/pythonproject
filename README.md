@@ -55,16 +55,75 @@ label,char,pixel_0,pixel_1,…,pixel_783
 | `amount_error_rub` | начисленная сумма минус правильная |
 
 
+## Веб-приложение
+
+Веб-интерфейс позволяет нарисовать один символ на Canvas, отправить его
+на собственную CNN и сравнить ответ с OCR.Space. Все результаты и исправления
+пользователя сохраняются в SQLite через SQLAlchemy ORM.
+
+Основные маршруты:
+
+| Маршрут | Назначение |
+|---|---|
+| `/` | Canvas и результаты распознавания |
+| `/history` | История запросов и отзывов |
+| `/health` | Статус модели, БД и OCR.Space |
+| `POST /api/predict` | Распознавание Data URL из Canvas |
+
+### Архитектура
+
+```text
+Canvas / Bootstrap UI
+        ↓
+Flask Blueprint
+        ├── CharacterRecognizer → PyTorch CNN
+        ├── OCRSpaceClient → OCR.Space API
+        └── Prediction → SQLAlchemy → SQLite
+```
+
+Веб-код находится в `src/handwriting_ocr/web/`: маршруты, ORM-модель,
+сервисы inference/OCR, шаблоны и статические файлы.
+
 ## Анализ данных
 
 ### Расположение
 
-#### | `src/analis.ipynb` | Проведен анализ данных и сделаны выводы
+#### | `reports/figures/analis.ipynb` | Проведен анализ данных и сделаны выводы
 
 ## Окружение
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+### Настройка OCR.Space
+
+1. Получить бесплатный API-ключ на <https://ocr.space/ocrapi>.
+2. Скопировать `.env.example` в `.env`.
+3. Записать ключ в `OCR_SPACE_API_KEY`. Файл `.env` не попадает в Git.
+
+Без API-ключа локальная модель, база и интерфейс продолжают работать.
+
+### Запуск веб-приложения
+
+```bash
+PYTHONPATH=src python -m handwriting_ocr.web
+```
+
+Открыть <http://127.0.0.1:5000>. База `instance/app.db` создастся автоматически.
+
+### Тесты
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+Тесты проверяют Dataset, CNN, предобработку Canvas, checkpoint, ORM, Flask API
+и обработку ошибок OCR.Space.
+
+### Совет для демонстрации
+
+На тестовом EMNIST лучше всего распознаются `E`, `W`, `3`, `M`, `7` и `X`.
+На Canvas символ нужно рисовать крупно и по центру.
